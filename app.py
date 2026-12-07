@@ -20,7 +20,6 @@ header, footer, #MainMenu, [data-testid="stHeader"], [data-testid="stToolbar"] {
 [data-testid="stMainBlockContainer"], .block-container {padding: 0 !important; max-width: 100% !important;}
 [data-testid="stVerticalBlock"] {gap: 0 !important;}
 .stHtml, [data-testid="stElementContainer"]:has(style) {display: none;}
-.block-container {padding: 0 !important; max-width: 100% !important;}
 iframe {display: block;}
 </style>
 """, unsafe_allow_html=True)
@@ -35,7 +34,9 @@ def build_page() -> str:
     # Put the photo and the data inside the page, since Streamlit can't serve them as separate files
     html = html.replace('src="hero.webp"', f'src="data:image/webp;base64,{img}"')
     data = data.replace("</", "<\\/")
-    html = html.replace("<script>\n{", f"<script>window.__DATA__ = {data};</script>\n<script>\n{{", 1)
+    # Works with old and new index.html: load the data from inside the page instead of fetching data.json
+    html = html.replace("fetch('data.json').then(r => r.json())", "Promise.resolve(window.__DATA__)")
+    html = html.replace("<head>", f"<head>\n<script>window.__DATA__ = {data};</script>", 1)
     return html
 
 
