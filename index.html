@@ -68,7 +68,7 @@ main.wrap{display:flex;flex-direction:column;gap:28px;padding-top:8px;padding-bo
 .zoom{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}.zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px}
 .ztxt{position:absolute;left:12px;bottom:10px;margin:0;padding:4px 10px;border-radius:999px;background:var(--card);font-size:12px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute)}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:24px;height:12px;border-radius:999px;display:inline-block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute)}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:24px;height:12px;border-radius:999px;display:inline-block}.top5{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.top5 h3{font-size:13px;font-weight:600;margin:0 0 6px}.top5 ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}.top5 button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px;border-radius:8px;border:0;background:none;font-size:13px;color:var(--ink);text-align:left;cursor:pointer}.top5 button:hover,.top5 button[aria-pressed=true]{background:var(--soft)}.top5 .r{color:var(--mute);display:inline-block;width:18px}.top5 .v{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.top5 .none{font-size:13px;color:var(--mute);margin:0}
 .panel{flex:1 1 340px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:var(--soft);border-radius:10px;padding:12px}.stat p{margin:0;font-size:12px;color:var(--mute)}.stat b{font:700 20px var(--tf)}
 .hrow{display:flex;align-items:center;gap:8px;font-size:12px}.hrow span:first-child{width:64px;color:var(--mute)}.track{flex:1;height:14px;border-radius:4px;background:var(--soft);display:flex}.track i{background:#56708c;border-radius:4px;transition:width .6s}
 .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -93,13 +93,13 @@ main.wrap{display:flex;flex-direction:column;gap:28px;padding-top:8px;padding-bo
 </div>
 
 <style>
-.tree{flex:999 1 520px;display:flex;flex-direction:column;gap:3px;height:360px}.tree>div{display:flex;gap:3px;min-height:0}
-.tile{border-radius:18px;padding:16px;border:3px solid transparent;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;overflow:hidden;transform:scale(.96);opacity:0;transition:transform .6s,opacity .6s,box-shadow .2s}
-.in .tile{transform:none;opacity:1}.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
+.tree{flex:999 1 520px;position:relative;height:360px}.segtg{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}.segtg label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.segtg input{accent-color:var(--ink);width:14px;height:14px;margin:0;cursor:pointer}
+.tile{position:absolute;border-radius:18px;padding:16px;border:3px solid transparent;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;overflow:hidden;transform:scale(.96);opacity:0;transition:left .7s cubic-bezier(.2,.7,.2,1),top .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1),height .7s cubic-bezier(.2,.7,.2,1),transform .6s,opacity .5s,box-shadow .2s}.tile.sm{padding:10px;border-radius:12px}.tile.sm b{font-size:20px}.tile.sm span{font-size:12px}.tile.xs>*{display:none}
+.in .tile{transform:none;opacity:1}.tile{z-index:1}.tile span{white-space:nowrap}.in .tile.off{opacity:0;transform:scale(.85);pointer-events:none;z-index:0;transition:opacity .25s,transform .25s}.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
 .tile b{font:700 34px var(--tf);letter-spacing:-.03em}.segp{flex:1 1 320px;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .segp .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.segp b{font-size:18px}
 </style>
-<section class="card rv"><div><h2>Listing <i>segments</i> (RFM)</h2><p class="muted">Box size = number of listings. Click a segment for details. Segments are scored across all of LA, then filtered.</p><div class="chips" role="group" aria-label="Unscored listings" style="align-items:center;margin-top:10px"><span class="muted" style="font-size:13px;margin-right:4px">Show unscored:</span><button class="chip" id="tgNew" aria-pressed="true">New/Unproven</button><button class="chip" id="tgNs" aria-pressed="true">Not scored (no price)</button></div><p class="muted" id="segNote" style="font-size:13px;margin-top:6px" hidden>Percentages are shares of the listings shown.</p></div>
+<section class="card rv"><div><h2>Listing <i>segments</i> (RFM)</h2><p class="muted">Box size = number of listings. Click a segment for details. Segments are scored across all of LA, then filtered.</p><div class="segtg" role="group" aria-label="Unscored listings"><span>Show unscored:</span><label><input type="checkbox" id="tgNew" checked> New/Unproven</label><label><input type="checkbox" id="tgNs" checked> Not scored (no price)</label></div><p class="muted" id="segNote" style="font-size:13px;margin-top:6px" hidden>Percentages are shares of the listings shown.</p></div>
 <div class="row"><div class="tree" id="tree"></div><div class="segp" id="segp" aria-live="polite"></div></div>
 <p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · About 1 in 5 listings is a High Performer, booked often and recently. These are the most likely to run full-time and are the first place to focus licensing checks.</p></section>
 </main>
@@ -239,7 +239,7 @@ function buildMaps() {
   const cards = S.maps.map((m, idx) => '<div class="card mapc" data-m="' + idx + '"><div class="hd"><div><h2>' + (two ? 'Map ' + (idx + 1) : 'Neighbourhood <i>map</i>') + '</h2><p class="muted">Click a neighbourhood to see its details.</p></div><div class="btns"><button class="pill" data-a="reset">Reset map</button>' + (two ? (idx ? '<button class="pill" data-a="remove">Remove</button>' : '') : '<button class="pill" data-a="add">+ Compare map</button>') + '</div></div>' +
     '<div class="chips" role="group" aria-label="Map measure">' + Object.keys(M).map(k => '<button class="chip" data-k="' + k + '" aria-pressed="' + (k === m) + '">' + M[k][0] + '</button>').join('') + '</div>' +
     '<div class="mapwrap"><div class="zoom"><button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button></div><p class="ztxt"></p><svg viewBox="' + vb() + '" role="img" aria-label="Map of Los Angeles County neighbourhoods">' +
-    D.NBP.map((p, i) => '<path data-i="' + i + '" d="' + p[2] + '" stroke="#fff" stroke-width=".8" vector-effect="non-scaling-stroke"><title></title></path>').join('') + '<path class="selp" d="" fill="none" stroke="#b5482c" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/></svg></div><div class="legend"></div></div>').join('');
+    D.NBP.map((p, i) => '<path data-i="' + i + '" d="' + p[2] + '" stroke="#fff" stroke-width=".8" vector-effect="non-scaling-stroke"><title></title></path>').join('') + '<path class="selp" d="" fill="none" stroke="#b5482c" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/></svg></div><div class="legend"></div><div class="top5"></div></div>').join('');
   $('maps').innerHTML = cards + '<div class="card panel" id="panel" hidden></div>';
   $('maps').querySelectorAll('.mapwrap').forEach(wireMap);
   setZoom(S.z); paintMaps(); renderPanel();
@@ -254,6 +254,8 @@ function paintMaps() {
       el.firstChild.textContent = D.NBP[i][0] + ' · ' + (v[i][0] || 0).toLocaleString() + ' listings · ' + cur[0] + ': ' + (x != null ? cur[2](x) : 'n/a'); });
     const b = nn.length ? [nn[0], ...q, nn[nn.length - 1]] : [0, 0, 0, 0, 0, 0];
     card.querySelector('.legend').innerHTML = RAMP.map((c, i) => '<span><i style="background:' + c + '"></i>' + cur[3](b[i]) + '–' + cur[3](b[i + 1]) + '</span>').join('') + '<span><i style="background:#d9dde2"></i>Not enough data</span>';
+    const top = vals.map((x, i) => [x, i]).filter(t => t[0] != null).sort((a, b) => b[0] - a[0]).slice(0, 5);
+    card.querySelector('.top5').innerHTML = '<h3>Top 5 · ' + cur[0] + (S.area !== 'All' ? ' · ' + S.area : '') + '</h3>' + (top.length ? '<ol>' + top.map((t, r) => '<li><button data-top="' + t[1] + '" aria-pressed="' + (D.NBP[t[1]][0] === S.sel) + '"><span><span class="r">' + (r + 1) + '</span>' + esc(D.NBP[t[1]][0]) + '</span><span class="v">' + cur[2](t[0]) + '</span></button></li>').join('') + '</ol>' : '<p class="none">Not enough data with these filters.</p>');
     card.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === S.maps[idx]));
     const si = D.NBP.findIndex(p => p[0] === S.sel); card.querySelector('.selp').setAttribute('d', si >= 0 ? D.NBP[si][2] : '');
   });
@@ -271,6 +273,7 @@ function wireMap(wrap) {
   }, { passive: false });
 }
 $('maps').addEventListener('click', e => {
+  const tp = e.target.closest('[data-top]'); if (tp) { S.sel = D.NBP[+tp.dataset.top][0]; paintMaps(); renderPanel(); return; }
   const p = e.target.closest('path[data-i]'); if (p) { if (!moved) { S.sel = D.NBP[+p.dataset.i][0]; paintMaps(); renderPanel(); } return; }
   const c = e.target.closest('.chip'); if (c) { S.maps[+c.closest('.mapc').dataset.m] = c.dataset.k; paintMaps(); return; }
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
@@ -309,21 +312,50 @@ function renderTrend() {
   $('trTag').textContent = (S.fy !== 2012 || S.ty !== LASTY || mt) ? 'Timeline filter on: ' + [S.fy + '–' + S.ty].concat(mt ? [mt] : []).join(', ') : 'Years and months: set in Filters › Reviews timeline';
   const pk = T.indexOf(tm); $('trPeak').innerHTML = 'Peak year: <b style="color:var(--ink)">' + Y[pk] + ' (' + tm.toLocaleString() + ' reviews)</b>';
 }
+function squarify(items, x, y, w, h) {
+  const out = [], total = items.reduce((a, i) => a + i.v, 0);
+  if (!total || w <= 0 || h <= 0) return out;
+  let rest = items.map(i => ({ k: i.k, a: i.v * w * h / total }));
+  const worst = (row, side) => { const sm = row.reduce((a, r) => a + r.a, 0), mx = Math.max(...row.map(r => r.a)), mn = Math.min(...row.map(r => r.a)); return Math.max(side * side * mx / (sm * sm), sm * sm / (side * side * mn)); };
+  while (rest.length) {
+    const side = Math.min(w, h); let row = [rest[0]], i = 1;
+    while (i < rest.length && worst(row.concat([rest[i]]), side) <= worst(row, side)) { row.push(rest[i]); i++; }
+    const sm = row.reduce((a, r) => a + r.a, 0);
+    if (w >= h) { const cw = sm / h; let yy = y; row.forEach(r => { const rh = r.a / cw; out.push({ k: r.k, x: x, y: yy, w: cw, h: rh }); yy += rh; }); x += cw; w -= cw; }
+    else { const rh = sm / w; let xx = x; row.forEach(r => { const rw = r.a / rh; out.push({ k: r.k, x: xx, y: y, w: rw, h: rh }); xx += rw; }); y += rh; h -= rh; }
+    rest = rest.slice(i);
+  }
+  return out;
+}
 function renderTree() {
   const vis = sg => (sg[0] !== 'New/Unproven' || S.showNew) && (sg[0] !== 'Not scored' || S.showNs);
   if (!vis(SEG.find(x => x[0] === S.seg))) S.seg = 'High Performer';
-  $('tgNew').setAttribute('aria-pressed', S.showNew); $('tgNs').setAttribute('aria-pressed', S.showNs); $('segNote').hidden = S.showNew && S.showNs;
+  $('tgNew').checked = S.showNew; $('tgNs').checked = S.showNs; $('segNote').hidden = S.showNew && S.showNs;
   const SG = segCounts(), tot = SEG.filter(vis).reduce((a, s) => a + SG[s[0]][0], 0) || 1;
-  const tile = s => { const n = SG[s[0]][0]; return '<button class="tile" data-s="' + s[0] + '" aria-pressed="' + (s[0] === S.seg) + '" style="flex:' + Math.max(n, 1) + ' 1 0;background:' + s[1] + ';color:' + s[2] + '"><span style="font-weight:600">' + (s[0] === 'Not scored' ? 'Not scored (no price)' : s[0]) + '</span><span><b>' + Math.round(n / tot * 100) + '%</b> ' + n.toLocaleString() + '</span></button>'; };
-  const r1 = [SEG[0], SEG[4]].filter(vis), r2 = [SEG[1], SEG[2], SEG[3], SEG[5]].filter(vis), sum = r => r.reduce((a, s) => a + Math.max(SG[s[0]][0], 1), 0);
-  $('tree').innerHTML = '<div style="flex:' + sum(r1) + ' 1 0">' + r1.map(tile).join('') + '</div><div style="flex:' + sum(r2) + ' 1 0">' + r2.map(tile).join('') + '</div>';
+  const tree = $('tree');
+  if (!tree.children.length) tree.innerHTML = SEG.map(s => '<button class="tile" data-s="' + s[0] + '" style="background:' + s[1] + ';color:' + s[2] + '"></button>').join('');
+  const W = tree.clientWidth, H = tree.clientHeight, gap = 3;
+  const items = SEG.filter(s => vis(s) && SG[s[0]][0] > 0).map(s => ({ k: s[0], v: SG[s[0]][0] })).sort((a, b) => b.v - a.v);
+  const pos = {}; squarify(items, 0, 0, W, H).forEach(r => { pos[r.k] = r; });
+  SEG.forEach(s => {
+    const el = tree.querySelector('[data-s="' + s[0] + '"]'), r = pos[s[0]], n = SG[s[0]][0];
+    el.setAttribute('aria-pressed', s[0] === S.seg);
+    el.title = (s[0] === 'Not scored' ? 'Not scored (no price)' : s[0]) + ': ' + n.toLocaleString() + ' listings';
+    if (!r) { el.classList.add('off'); el.tabIndex = -1; return; }
+    el.classList.remove('off'); el.tabIndex = 0;
+    const w = Math.max(r.w - gap, 0), h = Math.max(r.h - gap, 0);
+    el.style.left = (r.x + gap / 2) + 'px'; el.style.top = (r.y + gap / 2) + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.classList.toggle('sm', w < 175 || h < 90); el.classList.toggle('xs', w < 60 || h < 40);
+    el.innerHTML = '<span style="font-weight:600">' + (s[0] === 'Not scored' ? 'Not scored (no price)' : s[0]) + '</span><span><b>' + Math.round(n / tot * 100) + '%</b> ' + n.toLocaleString() + '</span>';
+  });
   const ss = SEG.find(s => s[0] === S.seg), g = SG[S.seg];
   const st = [['Listings', g[0].toLocaleString() + ' (' + Math.round(g[0] / tot * 100) + '%)'], ['Median days since last review', g[1] == null ? 'n/a' : g[1].toLocaleString()], ['Avg reviews per month', g[2] == null ? 'n/a' : g[2].toFixed(1)], ['Median price', g[3] == null ? 'n/a' : fmt$(g[3])], ['Entire homes', g[4] + '%'], ['Hosts with 2+ listings', g[5] + '%']];
   $('segp').innerHTML = '<div style="display:flex;align-items:center;gap:10px"><i style="width:12px;height:22px;border-radius:999px;background:' + ss[1] + ';display:inline-block"></i><h2 style="font-size:22px">' + (ss[0] === 'Not scored' ? 'Not scored (no price)' : ss[0]) + '</h2></div><p class="muted">' + ss[3] + '</p><div class="stats">' + st.map(x => '<div class="stat"><p>' + x[0] + '</p><b>' + x[1] + '</b></div>').join('') + '</div><p class="muted" style="font-size:13px">Most listings in: <b style="color:var(--ink)">' + (g[6].length ? g[6].map(esc).join(', ') : 'n/a') + '</b></p>';
 }
 $('tree').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) { S.seg = t.dataset.s; renderTree(); } });
-$('tgNew').addEventListener('click', () => { S.showNew = !S.showNew; renderTree(); });
-$('tgNs').addEventListener('click', () => { S.showNs = !S.showNs; renderTree(); });
+$('tgNew').addEventListener('change', e => { S.showNew = e.target.checked; renderTree(); });
+$('tgNs').addEventListener('change', e => { S.showNs = e.target.checked; renderTree(); });
+let treeRZ; window.addEventListener('resize', () => { clearTimeout(treeRZ); treeRZ = setTimeout(() => { if (typeof D !== 'undefined' && D) renderTree(); }, 150); });
 
 function renderAll(rollKpis) { aggregate(); renderBar(); if (rollKpis) renderKPIs(); paintMaps(); renderPanel(); renderHist(); renderTrend(); renderTree(); }
 
