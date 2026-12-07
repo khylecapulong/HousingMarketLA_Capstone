@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LA Short-Term Rentals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm civic analysis · IDEA a city planning brief that opens like a property listing · PICTURE the street photo as a full-screen hero, then the county map
+   COLOUR white/cool grey ground, near-black ink, slate blue data, one muted red for selection · TYPE Inter Tight heavy + Inter + Instrument Serif italic · LAYOUT full-bleed hero, 1280px grid below */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#0f1318);--card:light-dark(#ffffff,#171c22);--ink:light-dark(#111111,#eef0f2);--mute:light-dark(#5c636b,#a5adb6);--line:light-dark(#e3e5e8,#2a313a);--soft:light-dark(#f3f4f6,#1f252c);--sel:#b5482c;--tf:'Inter Tight',Inter,system-ui,sans-serif;--sf:'Instrument Serif',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+h2{font:700 26px/1.1 var(--tf);letter-spacing:-.03em;margin:0}h2 i{font:400 1.1em var(--sf);letter-spacing:0}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;height:100svh;min-height:560px;background:#063c68;color:#fff;display:flex}
+.hero img{position:absolute;left:0;right:0;bottom:-10%;width:100%;height:120%;object-fit:cover;object-position:center bottom;will-change:transform}
+.hero .wrap{position:relative;flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(28px,7vh,90px);padding-block:24px 44px;will-change:transform}
+.htop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#fff}.htop p{margin:0}
+.hero h1{margin:0;font:800 clamp(52px,8vw,116px)/.9 var(--tf);letter-spacing:-.05em}
+.hero h1 span{display:block;overflow:hidden}.hero h1 span b{display:block;font-weight:inherit;transform:translateY(105%);animation:up 1s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 span:nth-child(2) b{animation-delay:.12s}
+.hero .sub{margin:24px 0 0;max-width:520px;font:600 clamp(17px,1.6vw,22px)/1.3 var(--tf);opacity:0;animation:fade .9s .45s forwards}
+@keyframes up{to{transform:none}}@keyframes fade{to{opacity:1}}
+.kpis{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:clamp(20px,4vw,44px);opacity:0;animation:fade .6s .5s forwards}
+.kpi b{display:block;font:700 clamp(30px,3vw,42px)/1 var(--tf);letter-spacing:-.04em}.kpi small{font-size:13px;color:#e6e9ec}
+.odo{display:inline-flex;height:1em;line-height:1;overflow:hidden;font-variant-numeric:tabular-nums}.col{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:top}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.reel{display:flex;flex-direction:column;transform:translateY(0);transition:transform 1.4s cubic-bezier(.15,.85,.15,1)}.reel span{height:1em;line-height:1}
+.hbot{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}.cue{margin:0;font-size:13px;color:#e6e9ec;opacity:0;animation:fade .6s 1.4s forwards}
+</style>
+<section class="hero" id="hero">
+<img id="heroImg" src="hero.webp" alt="Row of houses on a residential street under a clear sky">
+<div class="wrap" id="heroTxt">
+<div class="htop"><p id="srcLine">Inside Airbnb · U.S. Census ACS 2024</p><p style="font-weight:600">Metro Housing &amp; Tourism Analytics Office</p></div>
+<div><h1><span><b>LA Short-Term</b></span><span><b>Rentals</b></span></h1>
+<p class="sub">An analysis on the housing effects of short-term rentals in LA</p></div>
+<div class="hbot"><p class="cue">Scroll to explore ↓</p><div class="kpis" id="kpis"></div></div>
+</div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.bar .wrap{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding-block:12px}
+.bar p{margin:0 6px 0 0;font-size:13px;color:var(--mute)}.link{border:0;background:none;text-decoration:underline;font-size:13px;min-height:44px;padding:0 8px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:24px}.muted{color:var(--mute);font-size:14px;margin:0}
+.tk{margin:0;padding:12px 14px;background:var(--soft);border-radius:10px;font-size:14px}.tk i{font:400 18px var(--sf)}
+main.wrap{display:flex;flex-direction:column;gap:28px;padding-top:8px;padding-bottom:clamp(80px,10vw,140px)}
+</style>
+<div class="bar"><div class="wrap"><p id="summary"></p><button class="link" id="resetTop" hidden>Reset filters</button>
+<button class="pill" id="openF"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Filters<span id="fcount"></span></button></div></div>
+
+<main class="wrap">
+<style>
+.maps{display:flex;flex-wrap:wrap;gap:24px}.mapc{flex:999 1 480px}.mapwrap{position:relative;border-radius:16px;overflow:hidden;background:var(--soft)}
+.mapwrap svg{display:block;width:100%;height:auto;max-height:680px;cursor:grab;touch-action:none}.mapwrap path{transition:fill .5s}
+.zoom{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}.zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.ztxt{position:absolute;left:12px;bottom:10px;margin:0;padding:4px 10px;border-radius:999px;background:var(--card);font-size:12px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute)}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:24px;height:12px;border-radius:999px;display:inline-block}
+.panel{flex:1 1 340px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:var(--soft);border-radius:10px;padding:12px}.stat p{margin:0;font-size:12px;color:var(--mute)}.stat b{font:700 20px var(--tf)}
+.hrow{display:flex;align-items:center;gap:8px;font-size:12px}.hrow span:first-child{width:64px;color:var(--mute)}.track{flex:1;height:14px;border-radius:4px;background:var(--soft);display:flex}.track i{background:#56708c;border-radius:4px;transition:width .6s}
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.btns{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="maps rv" id="maps"></section>
+
+<style>
+.hist{display:flex;align-items:flex-end;gap:10px;height:200px;border-bottom:1px solid var(--line)}.hist div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mute)}
+.hist i{width:100%;background:#56708c;border-radius:4px 4px 0 0;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.labels{display:flex;gap:10px;font-size:12px;color:var(--mute);text-align:center}.labels span{flex:1}
+.fig{position:relative;height:210px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:12px;color:var(--mute);margin:0}
+</style>
+<div class="row">
+<section class="card rv" style="flex:1 1 480px"><div><h2>Price <i>distribution</i></h2><p class="muted" id="histSub"></p></div>
+<div class="hist" id="hist"></div><div class="labels" id="histL"></div>
+<p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · Most listings cost $100–$300 a night. A small group of luxury listings charges far more.</p></section>
+<section class="card rv" style="flex:1 1 480px"><div><h2>Reviews <i>over time</i></h2><p class="muted" id="trSub"></p></div><p class="tag" id="trTag"></p>
+<div class="fig"><svg id="trend" aria-label="Line chart of reviews per year" role="img"></svg></div>
+<p class="muted" id="trPeak" style="font-size:13px"></p>
+<p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · Reviews fell about 40% in 2020 (COVID), recovered past the 2019 level by 2022, and kept growing.</p></section>
+</div>
+
+<style>
+.tree{flex:999 1 520px;display:flex;flex-direction:column;gap:3px;height:360px}.tree>div{display:flex;gap:3px;min-height:0}
+.tile{border-radius:18px;padding:16px;border:3px solid transparent;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;overflow:hidden;transform:scale(.96);opacity:0;transition:transform .6s,opacity .6s,box-shadow .2s}
+.in .tile{transform:none;opacity:1}.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
+.tile b{font:700 34px var(--tf);letter-spacing:-.03em}.segp{flex:1 1 320px;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.segp .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.segp b{font-size:18px}
+</style>
+<section class="card rv"><div><h2>Listing <i>segments</i> (RFM)</h2><p class="muted">Box size = number of listings. Click a segment for details. Segments are scored across all of LA, then filtered.</p></div>
+<div class="row"><div class="tree" id="tree"></div><div class="segp" id="segp" aria-live="polite"></div></div>
+<p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · About 1 in 5 listings is a High Performer, booked often and recently. These are the most likely to run full-time and are the focus for enforcement.</p></section>
+</main>
+
+<style>
+.city{background:#111111;color:#ffffff;padding:clamp(56px,8vw,112px) 0 48px}
+.city h2{font-size:clamp(34px,4vw,52px);line-height:1.05}.city .lead{margin:16px 0 0;max-width:620px;color:#c9ced4;font-size:17px}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px;margin-top:48px}
+.rec{border-top:1px solid rgba(255,255,255,.2);padding-top:20px;display:flex;flex-direction:column;gap:12px}
+.rec h3{margin:0;font:700 21px/1.2 var(--tf);letter-spacing:-.02em}.rec p{margin:0;color:#c9ced4;font-size:15px}.rec .ev{color:#ffffff}
+.rec button{align-self:flex-start;margin-top:auto;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:14px;font-weight:600}
+.rec button:hover{background:#fff;color:#111}
+.about{margin-top:64px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#a5adb6;max-width:900px}
+</style>
+<section class="city" id="city"><div class="wrap rv">
+<h2>What this means <i>for the City</i></h2>
+<p class="lead">Short-term rentals cluster in a few neighbourhoods, and most are run by hosts with more than one listing. Three steps would focus the City's effort where it matters most.</p>
+<div class="recs">
+<div class="rec"><h3>Focus enforcement on multi-listing operators</h3><p>Hosts running several listings are the closest thing to ghost hotels, and they run most listings, including the busiest ones.</p><p class="ev" id="ev1"></p><button data-go="multi">Show on map</button></div>
+<div class="rec"><h3>Watch the neighbourhoods under the most pressure</h3><p>Where rentals take a large share of homes, or cost a lot relative to local incomes, housing feels it first.</p><p class="ev" id="ev2"></p><button data-go="density">Show on map</button></div>
+<div class="rec"><h3>Count active listings, not every listing</h3><p>Paused and abandoned listings inflate the market's size. Requiring a listing status (Active, Paused, Closed) in registration and platform data would give the City a true count.</p><p class="ev" id="ev3"></p><button data-go="active">See active listings only</button></div>
+</div>
+<p class="about">About this data: Inside Airbnb Los Angeles snapshot (<span id="snapTxt">see top of page</span>) and U.S. Census ACS 2024 5-year estimates. Listings with no price are left out of price figures. Revenue is an upper limit, since days blocked by hosts count as booked. Neighbourhood incomes are housing-unit-weighted averages of census-tract medians. "Likely inactive" is inferred from missing prices, closed calendars and minimum stays over 365 nights.</p>
+</div></section>
+
+<style>
+.dr{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;visibility:hidden}.dr.open{visibility:visible}
+.dr .bk{position:absolute;inset:0;border:0;background:rgba(17,17,17,.35);opacity:0;transition:opacity .3s}.dr.open .bk{opacity:1}
+.dr aside{position:relative;width:380px;max-width:100%;height:100%;background:var(--card);padding:28px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}.dr.open aside{transform:none}
+.dr label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.dr select{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font-size:16px}
+.price{display:flex;flex-direction:column;gap:8px}.dual{position:relative;height:44px}.rail{position:absolute;left:10px;right:10px;top:20px;height:4px;border-radius:4px;background:var(--line)}.rail i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:4px}
+.dual input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--card);border:2px solid var(--ink);cursor:grab}.dual input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--card);border:2px solid var(--ink);cursor:grab}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dr .foot{margin-top:auto;display:flex;gap:10px}.dr .foot button{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}.dr .foot .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<div class="dr" id="drawer" aria-hidden="true"><button class="bk" id="bk" aria-label="Close filters"></button>
+<aside aria-label="Filters"><div class="hd" style="align-items:center"><h2 style="font-size:30px">Filters</h2><button class="pill" id="closeF" aria-label="Close filters" style="padding:0;width:44px;justify-content:center">✕</button></div>
+<p class="muted">Status, area, room type and price apply to every listing chart.</p>
+<label>Listing status<select id="fStatus"></select><span style="font-weight:400;font-size:12px;color:var(--mute)">Likely inactive = no price and no open dates, or a minimum stay over 365 nights.</span></label>
+<label>Area<select id="fArea"></select></label><label>Room type<select id="fRoom"></select></label>
+<div class="price"><div class="hd" style="align-items:baseline"><b style="font-size:13px">Nightly price</b><span id="pTxt" style="font-size:14px;font-weight:600"></span></div>
+<div class="dual"><div class="rail"><i id="pFill"></i></div><input type="range" id="pLo" min="0" max="100" step="1" aria-label="Minimum nightly price"><input type="range" id="pHi" min="0" max="100" step="1" aria-label="Maximum nightly price"></div>
+<div class="hd" style="font-size:12px;color:var(--mute)"><span>$10</span><span>$10,000</span></div>
+<p class="muted" style="font-size:12px">Applies to every listing chart. Listings with no price are left out while this is narrowed.</p></div>
+<div style="border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:12px"><b style="font-size:13px">Reviews timeline</b>
+<p class="muted" style="font-size:12px">Changes only the reviews chart and the reviews number at the top. Listings are a single snapshot, so other charts have no dates.</p>
+<div style="display:flex;gap:10px"><label style="flex:1">From<select id="fFrom"></select></label><label style="flex:1">To<select id="fTo"></select></label></div>
+<p class="muted" style="font-size:12px;margin:0">Months</p><div class="months" id="fMonths"></div>
+<button class="link" id="allM" style="align-self:flex-start">All months</button></div>
+<div class="foot"><button id="resetF">Reset filters</button><button class="go" id="doneF">Show results</button></div></aside></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AREAS = ['All','City of Los Angeles','Other Cities','Unincorporated Areas'], ROOMS = ['All','Entire home/apt','Private room','Shared room','Hotel room'];
+const STATUS = ['All listings', 'Likely active', 'Likely inactive'];
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const RAMP = ['#e6ebf0','#bccad8','#8aa2ba','#56708c','#1f2d3d'];
+const LBL = ['$10–100','$100–200','$200–300','$300–500','$500–1k','$1k–10k'];
+const SEG = [['High Performer','#111111','#fff','Booked often and reviewed recently. The most likely to run as full-time rentals.'],['Steady','#56708c','#fff','Consistently active, in the middle of the market.'],['At Risk','#737373','#fff','Activity is slowing: fewer or older reviews than before.'],['Dormant','#beb3ac','#111','Rarely or no longer reviewed. Many may not be operating.'],['New/Unproven','#c9d0d7','#111','No reviews yet, so they can’t be scored. Often new or rarely booked.'],['Not scored','#e6e9ec','#111','Has reviews but no price, so no Monetary score. Mostly inactive listings.']];
+const fmt$ = v => '$' + Math.round(v).toLocaleString();
+const S = { st:'All listings', lo:0, hi:100, area:'All', room:'All', fy:2012, ty:2026, months:[], maps:['density'], sel:null, seg:'High Performer', z:{s:1,cx:400,cy:417} };
+let LASTY = 2026, PREVY = 2025, SNAPM = 'June', D, TRM, LD, XN, A, moved = false, drag = null;
+const toPrice = t => { const v = 10 * Math.pow(1000, t / 100); return v < 100 ? Math.round(v / 5) * 5 : v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 50) * 50; };
+const priceOn = () => S.lo > 0 || S.hi < 100;
+const EDGES = [10, 100, 200, 300, 500, 1000, 10001];
+const W = 800, HH = 834;
+const M = {
+  density:['Listings per 1,000 homes',(v,p)=>p[4]>=1000?v[0]/p[4]*1000:null,x=>x.toFixed(1),x=>Math.round(x).toLocaleString()],
+  ratio:['Price-to-income',(v,p)=>v[0]>=10&&v[1]&&p[3]?v[1]/(p[3]/365):null,x=>x.toFixed(2),x=>x.toFixed(2)],
+  multi:['Multi-listing hosts',v=>v[0]>=10?v[13]:null,x=>x+'% of listings',x=>Math.round(x)+'%'],
+  price:['Median price',v=>v[0]>=10?v[1]:null,fmt$,fmt$],
+  rev:['Median est. revenue',v=>v[0]>=10?v[3]:null,x=>'$'+Math.round(x/1000)+'k / yr',x=>'$'+Math.round(x/1000)+'k'],
+  hp:['High Performer share',v=>v[0]>=10?v[2]:null,x=>x+'%',x=>Math.round(x)+'%']
+};
+const inArea = i => S.area === 'All' || D.NBP[i][1] === S.area;
+const med = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const qt = (b, q) => b[Math.min(b.length - 1, Math.floor(q * (b.length - 1)))];
+const binOf = pr => { for (let k = 0; k < 6; k++) if (pr < EDGES[k + 1]) return k; return 5; };
+/* recompute every summary from the per-listing rows for the current filters */
+function aggregate() {
+  const L = LD, n = L.nb.length, ai = AREAS.indexOf(S.area) - 1, ri = ROOMS.indexOf(S.room) - 1, pon = priceOn(), plo = toPrice(S.lo), phi = S.hi >= 100 ? 1e9 : toPrice(S.hi), sti = STATUS.indexOf(S.st);
+  let active = 0;
+  const nb = D.NBP.map(() => ({ c: 0, pr: [], hp: 0, rv: [], mh: 0 })), seg = SEG.map(() => ({ c: 0, dy: [], rpm: [], pr: [], ent: 0, mh: 0, nbs: {} })), hist = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    if (ai >= 0 && L.ar[i] !== ai) continue; if (ri >= 0 && L.rm[i] !== ri) continue;
+    if (sti === 1 && L.in[i]) continue; if (sti === 2 && !L.in[i]) continue;
+    const pr = L.pr[i]; if (pon && (pr < 0 || pr < plo || pr > phi)) continue;
+    if (!L.in[i]) active++;
+    const g = seg[L.sg[i]]; g.c++; if (L.dy[i] >= 0) g.dy.push(L.dy[i]); if (L.rpm[i] >= 0) g.rpm.push(L.rpm[i] / 100); if (pr > 0) g.pr.push(pr); if (L.rm[i] === 0) g.ent++; g.mh += L.mh[i];
+    const nm = L.nb[i] >= 0 ? D.NBP[L.nb[i]][0] : XN[L.nbx[i]]; g.nbs[nm] = (g.nbs[nm] || 0) + 1;
+    if (pr > 0) hist[binOf(pr)]++;
+    if (L.nb[i] >= 0) { const o = nb[L.nb[i]]; o.c++; if (pr > 0) o.pr.push(pr); if (L.sg[i] === 0) o.hp++; if (pr > 0) o.rv.push(L.rv[i]); o.mh += L.mh[i]; }
+  }
+  const NBV = nb.map(o => { const b = o.pr.slice().sort((x, y) => x - y), bins = [0, 0, 0, 0, 0, 0]; b.forEach(x => bins[binOf(x)]++);
+    return [o.c, med(b), o.c ? Math.round(o.hp / o.c * 100) : 0, med(o.rv), b.length ? Math.round(b.reduce((a, x) => a + x, 0) / b.length) : null, b.length ? qt(b, .25) : null, b.length ? qt(b, .75) : null, ...bins, o.c ? Math.round(o.mh / o.c * 100) : 0]; });
+  const SG = {}; SEG.forEach((s, k) => { const g = seg[k]; SG[s[0]] = [g.c, g.dy.length ? Math.round(med(g.dy)) : null, g.rpm.length ? g.rpm.reduce((a, x) => a + x, 0) / g.rpm.length : null, g.pr.length ? Math.round(med(g.pr)) : null, g.c ? Math.round(g.ent / g.c * 100) : 0, g.c ? Math.round(g.mh / g.c * 100) : 0, Object.entries(g.nbs).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0])]; });
+  A = { NBV, SG, hist, active };
+}
+const V = () => A.NBV;
+
+/* odometer: each digit is a reel that spins to its value */
+function roll(el, txt) {
+  el.innerHTML = '<span class="sr">' + esc(txt) + '</span>' + [...txt].map(c => /\d/.test(c) ? '<span class="col" aria-hidden="true"><span class="reel">' + Array.from({length:30},(_, k) => '<span>' + k % 10 + '</span>').join('') + '</span></span>' : '<span class="col" aria-hidden="true">' + esc(c) + '</span>').join('');
+  const reels = el.querySelectorAll('.reel'), digits = [...txt].filter(c => /\d/.test(c));
+  requestAnimationFrame(() => requestAnimationFrame(() => reels.forEach((r, j) => {
+    r.style.transitionDuration = RM ? '0s' : (1.1 + j * 0.14) + 's';
+    r.style.transform = 'translateY(-' + (20 + Number(digits[j])) + 'em)';
+  })));
+}
+function segCounts() { return A.SG; }
+function yearSum(y) { const T = TRM[S.area][S.room], yi = D.years.indexOf(y), ms = S.months.length ? S.months : [1,2,3,4,5,6,7,8,9,10,11,12]; return ms.reduce((a, m) => a + T[yi * 12 + m - 1], 0); }
+function monthTxt() { const s = S.months.slice().sort((a, b) => a - b); if (!s.length) return ''; const c = s.every((m, i) => !i || m === s[i - 1] + 1); return c && s.length > 2 ? MN[s[0] - 1] + '–' + MN[s[s.length - 1] - 1] : s.map(m => MN[m - 1]).join(', '); }
+
+function renderKPIs() {
+  const SG = segCounts(), tot = SEG.reduce((a, s) => a + SG[s[0]][0], 0) || 1, mt = monthTxt();
+  const act = A.active;
+  const k = [[tot.toLocaleString(),'Listings'],[act.toLocaleString(),'Likely active'],[Math.round(SG['High Performer'][0] / tot * 100) + '%','High Performers'],[Math.round(yearSum(PREVY) / 1000) + 'k','Reviews (' + PREVY + (mt ? ', ' + mt : '') + ')']];
+  $('kpis').innerHTML = k.map(x => '<div class="kpi"><b class="odo"></b><small>' + esc(x[1]) + '</small></div>').join('');
+  $('kpis').querySelectorAll('.odo').forEach((el, i) => roll(el, k[i][0]));
+}
+const priceTxt = () => '$' + toPrice(S.lo).toLocaleString() + '–$' + (S.hi >= 100 ? '10,000+' : toPrice(S.hi).toLocaleString());
+function renderBar() {
+  const mt = monthTxt(), chips = [S.area === 'All' ? 'All of LA County' : S.area, S.room === 'All' ? 'All room types' : S.room];
+  if (S.st !== 'All listings') chips.unshift(S.st); if (priceOn()) chips.push(priceTxt()); if (S.fy !== 2012 || S.ty !== LASTY) chips.push(S.fy + '–' + S.ty); if (mt) chips.push(mt);
+  const n = (S.st !== 'All listings') + (S.area !== 'All') + (S.room !== 'All') + priceOn() + (S.fy !== 2012 || S.ty !== LASTY) + (S.months.length > 0);
+  $('summary').textContent = 'Showing ' + chips.join(' · '); $('fcount').textContent = n ? ' (' + n + ')' : ''; $('resetTop').hidden = !n;
+}
+
+/* maps */
+function vb() { const w = W / S.z.s, h = HH / S.z.s; return [S.z.cx - w / 2, S.z.cy - h / 2, w, h].map(x => x.toFixed(1)).join(' '); }
+function clampZ(s, cx, cy) { s = Math.min(8, Math.max(1, s)); const w = W / s, h = HH / s; return { s, cx: Math.min(W - w / 2, Math.max(w / 2, cx)), cy: Math.min(HH - h / 2, Math.max(h / 2, cy)) }; }
+function setZoom(z) { S.z = z; document.querySelectorAll('.mapwrap svg').forEach(s => s.setAttribute('viewBox', vb())); document.querySelectorAll('.ztxt').forEach(t => t.textContent = z.s > 1 ? (Math.round(z.s * 10) / 10) + 'x · drag or scroll to move' : 'Pinch or use + to zoom'); }
+function buildMaps() {
+  const two = S.maps.length > 1;
+  const cards = S.maps.map((m, idx) => '<div class="card mapc" data-m="' + idx + '"><div class="hd"><div><h2>' + (two ? 'Map ' + (idx + 1) : 'Neighbourhood <i>map</i>') + '</h2><p class="muted">Click a neighbourhood to see its details.</p></div><div class="btns"><button class="pill" data-a="reset">Reset map</button>' + (two ? (idx ? '<button class="pill" data-a="remove">Remove</button>' : '') : '<button class="pill" data-a="add">+ Compare map</button>') + '</div></div>' +
+    '<div class="chips" role="group" aria-label="Map measure">' + Object.keys(M).map(k => '<button class="chip" data-k="' + k + '" aria-pressed="' + (k === m) + '">' + M[k][0] + '</button>').join('') + '</div>' +
+    '<div class="mapwrap"><div class="zoom"><button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button></div><p class="ztxt"></p><svg viewBox="' + vb() + '" role="img" aria-label="Map of Los Angeles County neighbourhoods">' +
+    D.NBP.map((p, i) => '<path data-i="' + i + '" d="' + p[2] + '" stroke="#fff" stroke-width=".8" vector-effect="non-scaling-stroke"><title></title></path>').join('') + '<path class="selp" d="" fill="none" stroke="#b5482c" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/></svg></div><div class="legend"></div></div>').join('');
+  $('maps').innerHTML = cards + '<div class="card panel" id="panel" hidden></div>';
+  $('maps').querySelectorAll('.mapwrap').forEach(wireMap);
+  setZoom(S.z); paintMaps(); renderPanel();
+}
+function paintMaps() {
+  $('maps').querySelectorAll('.mapc').forEach(card => {
+    const idx = +card.dataset.m, cur = M[S.maps[idx]], v = V();
+    const vals = D.NBP.map((p, i) => inArea(i) ? cur[1](v[i], p) : null), nn = vals.filter(x => x != null).sort((a, b) => a - b);
+    const q = nn.length ? [.2, .4, .6, .8].map(r => nn[Math.floor(r * (nn.length - 1))]) : [0, 0, 0, 0];
+    card.querySelectorAll('path[data-i]').forEach(el => { const i = +el.dataset.i, x = vals[i];
+      el.style.fill = !inArea(i) ? 'var(--bg)' : x != null ? RAMP[q.filter(b => x > b).length] : '#d9dde2';
+      el.firstChild.textContent = D.NBP[i][0] + ' · ' + (v[i][0] || 0).toLocaleString() + ' listings · ' + cur[0] + ': ' + (x != null ? cur[2](x) : 'n/a'); });
+    const b = nn.length ? [nn[0], ...q, nn[nn.length - 1]] : [0, 0, 0, 0, 0, 0];
+    card.querySelector('.legend').innerHTML = RAMP.map((c, i) => '<span><i style="background:' + c + '"></i>' + cur[3](b[i]) + '–' + cur[3](b[i + 1]) + '</span>').join('') + '<span><i style="background:#d9dde2"></i>Not enough data</span>';
+    card.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === S.maps[idx]));
+    const si = D.NBP.findIndex(p => p[0] === S.sel); card.querySelector('.selp').setAttribute('d', si >= 0 ? D.NBP[si][2] : '');
+  });
+}
+function wireMap(wrap) {
+  const svg = wrap.querySelector('svg');
+  svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: S.z.cx, cy: S.z.cy, w: svg.getBoundingClientRect().width }; moved = false; });
+  svg.addEventListener('pointermove', e => { if (!drag || S.z.s <= 1) return; const k = (W / S.z.s) / drag.w, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; if (moved) setZoom(clampZ(S.z.s, drag.cx - dx * k, drag.cy - dy * k)); });
+  ['pointerup', 'pointerleave'].forEach(t => svg.addEventListener(t, () => { drag = null; setTimeout(() => moved = false, 0); }));
+  wrap.addEventListener('wheel', e => {
+    const r = svg.getBoundingClientRect(), w = W / S.z.s, h = HH / S.z.s;
+    if (e.ctrlKey) { e.preventDefault(); const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height, x = S.z.cx - w / 2 + px * w, y = S.z.cy - h / 2 + py * h, s2 = Math.min(8, Math.max(1, S.z.s * Math.exp(-e.deltaY * .01)));
+      setZoom(clampZ(s2, x - (px - .5) * W / s2, y - (py - .5) * HH / s2)); }
+    else if (S.z.s > 1) { e.preventDefault(); const k = w / r.width; setZoom(clampZ(S.z.s, S.z.cx + e.deltaX * k, S.z.cy + e.deltaY * k)); }
+  }, { passive: false });
+}
+$('maps').addEventListener('click', e => {
+  const p = e.target.closest('path[data-i]'); if (p) { if (!moved) { S.sel = D.NBP[+p.dataset.i][0]; paintMaps(); renderPanel(); } return; }
+  const c = e.target.closest('.chip'); if (c) { S.maps[+c.closest('.mapc').dataset.m] = c.dataset.k; paintMaps(); return; }
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a === 'in') setZoom(clampZ(S.z.s * 1.5, S.z.cx, S.z.cy)); else if (a === 'out') setZoom(clampZ(S.z.s / 1.5, S.z.cx, S.z.cy));
+  else if (a === 'reset') { S.sel = null; setZoom({ s: 1, cx: 400, cy: 417 }); paintMaps(); renderPanel(); }
+  else if (a === 'add') { S.maps = [S.maps[0], S.maps[0] === 'ratio' ? 'density' : 'ratio']; buildMaps(); }
+  else if (a === 'remove') { S.maps = [S.maps[0]]; buildMaps(); }
+  else if (a === 'close') { S.sel = null; paintMaps(); renderPanel(); }
+});
+function renderPanel() {
+  const el = $('panel'); if (!S.sel) { el.hidden = true; return; } el.hidden = false;
+  const i = D.NBP.findIndex(p => p[0] === S.sel), p = D.NBP[i], v = V()[i], n = v[0] || 0, bins = v.slice(7, 13), bm = Math.max(1, ...bins);
+  const note = !v[1] ? 'No price data for this selection.' : v[4] > v[1] * 1.2 ? 'The average is pulled up by a few expensive listings, so the median is the better guide.' : 'The median and average are close, so prices here are fairly even.';
+  el.innerHTML = '<div><p class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Selected neighbourhood</p><h2 style="font-size:28px">' + esc(p[0]) + '</h2><p class="muted" style="font-size:13px">' + esc(p[1]) + ' · ' + (S.room === 'All' ? 'All room types' : esc(S.room)) + '</p></div>' +
+    '<div class="stats"><div class="stat"><p>Listings</p><b>' + n.toLocaleString() + '</b></div><div class="stat"><p>Per 1,000 homes</p><b>' + (p[4] ? (n / p[4] * 1000).toFixed(1) : 'n/a') + '</b></div><div class="stat"><p>Price-to-income</p><b>' + (v[1] && p[3] ? (v[1] / (p[3] / 365)).toFixed(2) : 'n/a') + '</b></div></div>' + (v[3] != null ? '<p class="muted" style="font-size:13px">A typical listing here earns up to <b style="color:var(--ink)">' + fmt$(v[3]) + ' a year</b> (median; booked and blocked days both count, so this is an upper limit).</p>' : '') +
+    '<div style="border:1px solid var(--line);border-radius:10px;padding:16px"><b style="font-size:14px">Typical price per night</b><div style="display:flex;gap:24px;margin:8px 0"><div><p class="muted" style="font-size:12px">Median</p><b style="font:700 24px var(--tf)">' + (v[1] ? fmt$(v[1]) : 'n/a') + '</b></div><div><p class="muted" style="font-size:12px">Average</p><b style="font:700 24px var(--tf);color:var(--mute)">' + (v[4] ? fmt$(v[4]) : 'n/a') + '</b></div></div><p style="margin:0;font-size:14px">Most listings cost <b>' + (v[5] ? fmt$(v[5]) + '–' + fmt$(v[6]) : 'n/a') + '</b></p><p class="muted" style="font-size:13px;margin-top:6px">' + note + '</p></div>' +
+    '<b style="font-size:14px">Price distribution</b>' + (n >= 10 ? '<div style="display:flex;flex-direction:column;gap:8px">' + bins.map((c, k) => '<div class="hrow"><span>' + LBL[k] + '</span><span class="track"><i style="width:' + Math.round(c / bm * 100) + '%"></i></span><span style="width:44px;text-align:right">' + c.toLocaleString() + '</span></div>').join('') + '</div>' : '<p class="tk">Too few listings to show a reliable distribution.</p>') +
+    '<button class="pill" data-a="close" style="align-self:flex-start;font-weight:500">Close</button>';
+}
+
+/* other charts */
+function renderHist() {
+  const H = A.hist;
+  const hm = Math.max(1, ...H), el = $('hist');
+  if (!el.children.length) { el.innerHTML = H.map(() => '<div><span></span><i></i></div>').join(''); $('histL').innerHTML = LBL.map(l => '<span>' + l + '</span>').join(''); }
+  [...el.children].forEach((d, k) => { d.firstChild.textContent = H[k].toLocaleString(); d.lastChild.dataset.h = Math.round(H[k] / hm * 92); if (el.closest('.in')) d.lastChild.style.height = d.lastChild.dataset.h + '%'; });
+  $('histSub').textContent = 'Nightly price per listing · ' + $('summary').textContent.replace('Showing ', '');
+}
+function renderTrend() {
+  const Y = D.years.filter(y => y >= S.fy && y <= S.ty), T = Y.map(yearSum), tm = Math.max(1, ...T), mt = monthTxt(), s = $('trend'), w = s.clientWidth || 600, h = s.clientHeight || 210;
+  const pts = T.map((v, i) => [24 + i * (w - 48) / Math.max(1, T.length - 1), h - 28 - v / tm * (h - 48)]);
+  const step = w < 520 ? 3 : Y.length > 8 ? 2 : 1;
+  s.innerHTML = '<line x1="0" x2="' + w + '" y1="' + (h - 28) + '" y2="' + (h - 28) + '" style="stroke:var(--line)"/><polyline id="tl" points="' + pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ') + '" fill="none" stroke="#56708c" stroke-width="2.5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="' + (s.closest('.in') ? 0 : 1) + '" style="transition:stroke-dashoffset 1.6s ease"/>' +
+    pts.map((p, i) => i % step ? '' : '<text x="' + p[0].toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="12" style="fill:var(--mute)">' + Y[i] + '</text>').join('');
+  $('trSub').textContent = 'Reviews per year' + (mt ? ', ' + mt + ' only' : '') + ' (a stand-in for bookings).' + (S.ty === LASTY ? ' ' + LASTY + ' data ends in ' + SNAPM + '.' : '');
+  $('trTag').textContent = (S.fy !== 2012 || S.ty !== LASTY || mt) ? 'Timeline filter on: ' + [S.fy + '–' + S.ty].concat(mt ? [mt] : []).join(', ') : 'Years and months: set in Filters › Reviews timeline';
+  const pk = T.indexOf(tm); $('trPeak').innerHTML = 'Peak year: <b style="color:var(--ink)">' + Y[pk] + ' (' + tm.toLocaleString() + ' reviews)</b>';
+}
+function renderTree() {
+  const SG = segCounts(), tot = SEG.reduce((a, s) => a + SG[s[0]][0], 0) || 1;
+  const tile = s => { const n = SG[s[0]][0]; return '<button class="tile" data-s="' + s[0] + '" aria-pressed="' + (s[0] === S.seg) + '" style="flex:' + Math.max(n, 1) + ' 1 0;background:' + s[1] + ';color:' + s[2] + '"><span style="font-weight:600">' + (s[0] === 'Not scored' ? 'Not scored (no price)' : s[0]) + '</span><span><b>' + Math.round(n / tot * 100) + '%</b> ' + n.toLocaleString() + '</span></button>'; };
+  const r1 = [SEG[0], SEG[4]], r2 = [SEG[1], SEG[2], SEG[3], SEG[5]], sum = r => r.reduce((a, s) => a + Math.max(SG[s[0]][0], 1), 0);
+  $('tree').innerHTML = '<div style="flex:' + sum(r1) + ' 1 0">' + r1.map(tile).join('') + '</div><div style="flex:' + sum(r2) + ' 1 0">' + r2.map(tile).join('') + '</div>';
+  const ss = SEG.find(s => s[0] === S.seg), g = SG[S.seg];
+  const st = [['Listings', g[0].toLocaleString() + ' (' + Math.round(g[0] / tot * 100) + '%)'], ['Median days since last review', g[1] == null ? 'n/a' : g[1].toLocaleString()], ['Avg reviews per month', g[2] == null ? 'n/a' : g[2].toFixed(1)], ['Median price', g[3] == null ? 'n/a' : fmt$(g[3])], ['Entire homes', g[4] + '%'], ['Hosts with 2+ listings', g[5] + '%']];
+  $('segp').innerHTML = '<div style="display:flex;align-items:center;gap:10px"><i style="width:12px;height:22px;border-radius:999px;background:' + ss[1] + ';display:inline-block"></i><h2 style="font-size:22px">' + (ss[0] === 'Not scored' ? 'Not scored (no price)' : ss[0]) + '</h2></div><p class="muted">' + ss[3] + '</p><div class="stats">' + st.map(x => '<div class="stat"><p>' + x[0] + '</p><b>' + x[1] + '</b></div>').join('') + '</div><p class="muted" style="font-size:13px">Most listings in: <b style="color:var(--ink)">' + (g[6].length ? g[6].map(esc).join(', ') : 'n/a') + '</b></p>';
+}
+$('tree').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) { S.seg = t.dataset.s; renderTree(); } });
+
+function renderAll(rollKpis) { aggregate(); renderBar(); if (rollKpis) renderKPIs(); paintMaps(); renderPanel(); renderHist(); renderTrend(); renderTree(); }
+
+/* filters drawer */
+const opt = (a, v) => a.map(x => '<option' + (String(x) === String(v) ? ' selected' : '') + '>' + x + '</option>').join('');
+function fillDrawer() {
+  $('fStatus').innerHTML = opt(STATUS, S.st); $('fArea').innerHTML = opt(AREAS, S.area); $('fRoom').innerHTML = opt(ROOMS, S.room);
+  $('fFrom').innerHTML = opt(D.years.slice(0, -1), S.fy); $('fTo').innerHTML = opt(D.years.slice(1), S.ty);
+  $('pLo').value = S.lo; $('pHi').value = S.hi; paintPrice();
+  $('fMonths').innerHTML = MN.map((m, i) => '<button class="chip" data-mo="' + (i + 1) + '" aria-pressed="' + S.months.includes(i + 1) + '">' + m + '</button>').join('');
+}
+function paintPrice() { $('pTxt').textContent = priceTxt(); $('pFill').style.left = S.lo + '%'; $('pFill').style.right = (100 - S.hi) + '%'; }
+let pTimer;
+['pLo', 'pHi'].forEach(id => $(id).addEventListener('input', e => { const v = +e.target.value;
+  if (id === 'pLo') S.lo = Math.min(v, S.hi - 2); else S.hi = Math.max(v, S.lo + 2); e.target.value = id === 'pLo' ? S.lo : S.hi; paintPrice();
+  clearTimeout(pTimer); pTimer = setTimeout(() => renderAll(true), 120); }));
+function openD(o) { $('drawer').classList.toggle('open', o); $('drawer').setAttribute('aria-hidden', !o); if (o) { fillDrawer(); $('closeF').focus(); } else $('openF').focus(); }
+$('openF').onclick = () => openD(true); ['closeF', 'bk', 'doneF'].forEach(id => $(id).onclick = () => openD(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('drawer').classList.contains('open')) openD(false); });
+$('fStatus').onchange = e => { S.st = e.target.value; renderAll(true); };
+$('fArea').onchange = e => { S.area = e.target.value; renderAll(true); };
+$('fRoom').onchange = e => { S.room = e.target.value; renderAll(true); };
+$('fFrom').onchange = e => { S.fy = +e.target.value; if (S.ty <= S.fy) S.ty = S.fy + 1; fillDrawer(); renderAll(true); };
+$('fTo').onchange = e => { S.ty = Math.max(+e.target.value, S.fy + 1); fillDrawer(); renderAll(true); };
+$('fMonths').onclick = e => { const b = e.target.closest('[data-mo]'); if (!b) return; const m = +b.dataset.mo; S.months = S.months.includes(m) ? S.months.filter(x => x !== m) : S.months.concat(m); fillDrawer(); renderAll(true); };
+$('allM').onclick = () => { S.months = []; fillDrawer(); renderAll(true); };
+const reset = () => { Object.assign(S, { st: 'All listings', lo: 0, hi: 100, area: 'All', room: 'All', fy: 2012, ty: LASTY, months: [] }); fillDrawer(); renderAll(true); };
+$('resetF').onclick = reset; $('resetTop').onclick = reset;
+
+/* scroll: parallax hero + reveal sections */
+const hero = $('hero'), img = $('heroImg'), txt = $('heroTxt');
+let ticking = false;
+addEventListener('scroll', () => { if (RM || ticking) return; ticking = true; requestAnimationFrame(() => { const y = Math.min(scrollY, hero.offsetHeight); img.style.transform = 'translateY(' + (y * .35) + 'px)'; txt.style.transform = 'translateY(' + (y * .15) + 'px)'; txt.style.opacity = 1 - y / hero.offsetHeight * 1.2; ticking = false; }); }, { passive: true });
+const revealer = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; en.target.classList.add('in'); revealer.unobserve(en.target);
+  en.target.querySelectorAll('.hist i').forEach(i => i.style.height = i.dataset.h + '%'); const tl = en.target.querySelector('#tl'); if (tl) tl.style.strokeDashoffset = 0; }), { threshold: .15 });
+const trendRO = new ResizeObserver(() => D && renderTrend());
+
+$('summary').textContent = 'Loading data…';
+fetch('data.json').then(r => r.json()).then(j => { D = j.D; TRM = j.TRM; LD = j.L; XN = j.extraNames;
+  LASTY = D.years[D.years.length - 1]; PREVY = LASTY - 1; S.ty = LASTY;
+  if (D.snapshot) { const sd = new Date(D.snapshot + 'T12:00:00'); SNAPM = sd.toLocaleString('en-US', { month: 'long' });
+    const lbl = sd.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }); $('srcLine').textContent = 'Inside Airbnb snapshot, ' + lbl + ' · U.S. Census ACS 2024'; $('snapTxt').textContent = lbl; } aggregate(); buildMaps(); renderAll(true); document.querySelectorAll('.rv').forEach(el => revealer.observe(el)); trendRO.observe($('trend')); })
+  .then(cityEvidence).catch(() => { $('summary').textContent = 'The data file could not be loaded.'; });
+function cityEvidence() {
+  const L = LD, n = L.nb.length, multi = L.mh.reduce((a, x) => a + x, 0), ina = L.in.reduce((a, x) => a + x, 0);
+  const v = A.NBV, top = f => D.NBP.map((p, i) => [p[0], f(v[i], p)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => esc(x[0])).join(', ');
+  const hpMulti = A.SG['High Performer'][5];
+  $('ev1').innerHTML = '<b>' + Math.round(multi / n * 100) + '%</b> of all listings belong to hosts with 2+ listings, including <b>' + hpMulti + '%</b> of High Performers.';
+  $('ev2').innerHTML = 'Highest listing density: <b>' + top(M.density[1]) + '</b>. Highest price-to-income: <b>' + top(M.ratio[1]) + '</b>.';
+  $('ev3').innerHTML = 'About <b>' + Math.round(ina / n * 100) + '%</b> of listings (' + ina.toLocaleString() + ') look inactive.';
+}
+document.querySelector('.recs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go;
+  if (g === 'active') { S.st = 'Likely active'; renderAll(true); } else { S.maps[0] = g; paintMaps(); }
+  $('maps').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
+}
+</script>
+</body>
+</html>
