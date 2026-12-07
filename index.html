@@ -99,9 +99,9 @@ main.wrap{display:flex;flex-direction:column;gap:28px;padding-top:8px;padding-bo
 .tile b{font:700 34px var(--tf);letter-spacing:-.03em}.segp{flex:1 1 320px;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .segp .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.segp b{font-size:18px}
 </style>
-<section class="card rv"><div><h2>Listing <i>segments</i> (RFM)</h2><p class="muted">Box size = number of listings. Click a segment for details. Segments are scored across all of LA, then filtered.</p></div>
+<section class="card rv"><div><h2>Listing <i>segments</i> (RFM)</h2><p class="muted">Box size = number of listings. Click a segment for details. Segments are scored across all of LA, then filtered.</p><div class="chips" role="group" aria-label="Unscored listings" style="align-items:center;margin-top:10px"><span class="muted" style="font-size:13px;margin-right:4px">Show unscored:</span><button class="chip" id="tgNew" aria-pressed="true">New/Unproven</button><button class="chip" id="tgNs" aria-pressed="true">Not scored (no price)</button></div><p class="muted" id="segNote" style="font-size:13px;margin-top:6px" hidden>Percentages are shares of the listings shown.</p></div>
 <div class="row"><div class="tree" id="tree"></div><div class="segp" id="segp" aria-live="polite"></div></div>
-<p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · About 1 in 5 listings is a High Performer, booked often and recently. These are the most likely to run full-time and are the focus for enforcement.</p></section>
+<p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · About 1 in 5 listings is a High Performer, booked often and recently. These are the most likely to run full-time and are the first place to focus licensing checks.</p></section>
 </main>
 
 <style>
@@ -162,7 +162,7 @@ const RAMP = ['#e6ebf0','#bccad8','#8aa2ba','#56708c','#1f2d3d'];
 const LBL = ['$10–100','$100–200','$200–300','$300–500','$500–1k','$1k–10k'];
 const SEG = [['High Performer','#111111','#fff','Booked often and reviewed recently. The most likely to run as full-time rentals.'],['Steady','#56708c','#fff','Consistently active, in the middle of the market.'],['At Risk','#737373','#fff','Activity is slowing: fewer or older reviews than before.'],['Dormant','#beb3ac','#111','Rarely or no longer reviewed. Many may not be operating.'],['New/Unproven','#c9d0d7','#111','No reviews yet, so they can’t be scored. Often new or rarely booked.'],['Not scored','#e6e9ec','#111','Has reviews but no price, so no Monetary score. Mostly inactive listings.']];
 const fmt$ = v => '$' + Math.round(v).toLocaleString();
-const S = { st:'All listings', lo:0, hi:100, area:'All', room:'All', fy:2012, ty:2026, months:[], maps:['density'], sel:null, seg:'High Performer', z:{s:1,cx:400,cy:417} };
+const S = { st:'All listings', lo:0, hi:100, area:'All', room:'All', fy:2012, ty:2026, months:[], maps:['density'], sel:null, seg:'High Performer', showNew:true, showNs:true, z:{s:1,cx:400,cy:417} };
 let LASTY = 2026, PREVY = 2025, SNAPM = 'June', D, TRM, LD, XN, A, moved = false, drag = null;
 const toPrice = t => { const v = 10 * Math.pow(1000, t / 100); return v < 100 ? Math.round(v / 5) * 5 : v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 50) * 50; };
 const priceOn = () => S.lo > 0 || S.hi < 100;
@@ -310,15 +310,20 @@ function renderTrend() {
   const pk = T.indexOf(tm); $('trPeak').innerHTML = 'Peak year: <b style="color:var(--ink)">' + Y[pk] + ' (' + tm.toLocaleString() + ' reviews)</b>';
 }
 function renderTree() {
-  const SG = segCounts(), tot = SEG.reduce((a, s) => a + SG[s[0]][0], 0) || 1;
+  const vis = sg => (sg[0] !== 'New/Unproven' || S.showNew) && (sg[0] !== 'Not scored' || S.showNs);
+  if (!vis(SEG.find(x => x[0] === S.seg))) S.seg = 'High Performer';
+  $('tgNew').setAttribute('aria-pressed', S.showNew); $('tgNs').setAttribute('aria-pressed', S.showNs); $('segNote').hidden = S.showNew && S.showNs;
+  const SG = segCounts(), tot = SEG.filter(vis).reduce((a, s) => a + SG[s[0]][0], 0) || 1;
   const tile = s => { const n = SG[s[0]][0]; return '<button class="tile" data-s="' + s[0] + '" aria-pressed="' + (s[0] === S.seg) + '" style="flex:' + Math.max(n, 1) + ' 1 0;background:' + s[1] + ';color:' + s[2] + '"><span style="font-weight:600">' + (s[0] === 'Not scored' ? 'Not scored (no price)' : s[0]) + '</span><span><b>' + Math.round(n / tot * 100) + '%</b> ' + n.toLocaleString() + '</span></button>'; };
-  const r1 = [SEG[0], SEG[4]], r2 = [SEG[1], SEG[2], SEG[3], SEG[5]], sum = r => r.reduce((a, s) => a + Math.max(SG[s[0]][0], 1), 0);
+  const r1 = [SEG[0], SEG[4]].filter(vis), r2 = [SEG[1], SEG[2], SEG[3], SEG[5]].filter(vis), sum = r => r.reduce((a, s) => a + Math.max(SG[s[0]][0], 1), 0);
   $('tree').innerHTML = '<div style="flex:' + sum(r1) + ' 1 0">' + r1.map(tile).join('') + '</div><div style="flex:' + sum(r2) + ' 1 0">' + r2.map(tile).join('') + '</div>';
   const ss = SEG.find(s => s[0] === S.seg), g = SG[S.seg];
   const st = [['Listings', g[0].toLocaleString() + ' (' + Math.round(g[0] / tot * 100) + '%)'], ['Median days since last review', g[1] == null ? 'n/a' : g[1].toLocaleString()], ['Avg reviews per month', g[2] == null ? 'n/a' : g[2].toFixed(1)], ['Median price', g[3] == null ? 'n/a' : fmt$(g[3])], ['Entire homes', g[4] + '%'], ['Hosts with 2+ listings', g[5] + '%']];
   $('segp').innerHTML = '<div style="display:flex;align-items:center;gap:10px"><i style="width:12px;height:22px;border-radius:999px;background:' + ss[1] + ';display:inline-block"></i><h2 style="font-size:22px">' + (ss[0] === 'Not scored' ? 'Not scored (no price)' : ss[0]) + '</h2></div><p class="muted">' + ss[3] + '</p><div class="stats">' + st.map(x => '<div class="stat"><p>' + x[0] + '</p><b>' + x[1] + '</b></div>').join('') + '</div><p class="muted" style="font-size:13px">Most listings in: <b style="color:var(--ink)">' + (g[6].length ? g[6].map(esc).join(', ') : 'n/a') + '</b></p>';
 }
 $('tree').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) { S.seg = t.dataset.s; renderTree(); } });
+$('tgNew').addEventListener('click', () => { S.showNew = !S.showNew; renderTree(); });
+$('tgNs').addEventListener('click', () => { S.showNs = !S.showNs; renderTree(); });
 
 function renderAll(rollKpis) { aggregate(); renderBar(); if (rollKpis) renderKPIs(); paintMaps(); renderPanel(); renderHist(); renderTrend(); renderTree(); }
 
