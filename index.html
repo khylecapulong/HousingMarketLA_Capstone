@@ -118,11 +118,11 @@ main.wrap{display:flex;flex-direction:column;gap:28px;padding-top:8px;padding-bo
 <h2>What this means <i>for the City</i></h2>
 <p class="lead">Short-term rentals cluster in a few neighbourhoods, and most are run by hosts with more than one listing. Three steps would focus the City's effort where it matters most.</p>
 <div class="recs">
-<div class="rec"><h3>Focus enforcement on multi-listing operators</h3><p>Hosts running several listings are the closest thing to ghost hotels, and they run most listings, including the busiest ones.</p><p class="ev" id="ev1"></p><button data-go="multi">Show on map</button></div>
-<div class="rec"><h3>Watch the neighbourhoods under the most pressure</h3><p>Where rentals take a large share of homes, or cost a lot relative to local incomes, housing feels it first.</p><p class="ev" id="ev2"></p><button data-go="density">Show on map</button></div>
 <div class="rec"><h3>Count active listings, not every listing</h3><p>Paused and abandoned listings inflate the market's size. Requiring a listing status (Active, Paused, Closed) in registration and platform data would give the City a true count.</p><p class="ev" id="ev3"></p><button data-go="active">See active listings only</button></div>
+<div class="rec"><h3>Focus licensing checks on multi-listing operators</h3><p>Hosts running several listings are the closest thing to ghost hotels, and they run most listings, including the busiest ones. Every flagged listing should be reviewed by staff before any action.</p><p class="ev" id="ev1"></p><button data-go="multi">Show on map</button></div>
+<div class="rec"><h3>Watch the neighbourhoods under the most pressure</h3><p>Where rentals take a large share of homes, or cost a lot relative to local incomes, housing feels it first.</p><p class="ev" id="ev2"></p><button data-go="density">Show on map</button></div>
 </div>
-<p class="about">About this data: Inside Airbnb Los Angeles snapshot (<span id="snapTxt">see top of page</span>) and U.S. Census ACS 2024 5-year estimates. Listings with no price are left out of price figures. Revenue is an upper limit, since days blocked by hosts count as booked. Neighbourhood incomes are housing-unit-weighted averages of census-tract medians. "Likely inactive" is inferred from missing prices, closed calendars and minimum stays over 365 nights.</p>
+<p class="about">About this data: Inside Airbnb Los Angeles snapshot (<span id="snapTxt">see top of page</span>) and U.S. Census ACS 2024 5-year estimates. Listings with no price, or a price over $10,000, are left out of price figures. Revenue is an upper limit, since days blocked by hosts count as booked. Neighbourhood incomes are housing-unit-weighted averages of census-tract medians. "Likely inactive" is inferred from missing prices, closed calendars and minimum stays over 365 nights.</p>
 </div></section>
 
 <style>
@@ -357,7 +357,7 @@ const revealer = new IntersectionObserver(es => es.forEach(en => { if (!en.isInt
 const trendRO = new ResizeObserver(() => D && renderTrend());
 
 $('summary').textContent = 'Loading data…';
-fetch('data.json').then(r => r.json()).then(j => { D = j.D; TRM = j.TRM; LD = j.L; XN = j.extraNames;
+(window.__DATA__ ? Promise.resolve(window.__DATA__) : fetch('data.json').then(r => r.json())).then(j => { D = j.D; TRM = j.TRM; LD = j.L; XN = j.extraNames;
   LASTY = D.years[D.years.length - 1]; PREVY = LASTY - 1; S.ty = LASTY;
   if (D.snapshot) { const sd = new Date(D.snapshot + 'T12:00:00'); SNAPM = sd.toLocaleString('en-US', { month: 'long' });
     const lbl = sd.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }); $('srcLine').textContent = 'Inside Airbnb snapshot, ' + lbl + ' · U.S. Census ACS 2024'; $('snapTxt').textContent = lbl; } aggregate(); buildMaps(); renderAll(true); document.querySelectorAll('.rv').forEach(el => revealer.observe(el)); trendRO.observe($('trend')); })
