@@ -79,7 +79,7 @@ main.wrap{display:flex;flex-direction:column;gap:28px;padding-top:8px;padding-bo
 .hist{display:flex;align-items:flex-end;gap:10px;height:200px;border-bottom:1px solid var(--line)}.hist div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mute)}
 .hist i{width:100%;background:#56708c;border-radius:4px 4px 0 0;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
 .labels{display:flex;gap:10px;font-size:12px;color:var(--mute);text-align:center}.labels span{flex:1}
-.fig{position:relative;height:210px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:210px}.tvs{display:flex;gap:14px;align-items:center;margin:2px 0 8px;font-size:13px;color:var(--mute)}.tv{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute);cursor:pointer;border-bottom:1.5px solid transparent}.tv[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .tag{align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:12px;color:var(--mute);margin:0}
 </style>
 <div class="row">
@@ -87,7 +87,7 @@ main.wrap{display:flex;flex-direction:column;gap:28px;padding-top:8px;padding-bo
 <div class="hist" id="hist"></div><div class="labels" id="histL"></div>
 <p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · Most listings cost $100–$300 a night. A small group of luxury listings charges far more.</p></section>
 <section class="card rv" style="flex:1 1 480px"><div><h2>Reviews <i>over time</i></h2><p class="muted" id="trSub"></p></div><p class="tag" id="trTag"></p>
-<div class="fig"><svg id="trend" aria-label="Line chart of reviews per year" role="img"></svg></div>
+<div class="tvs" role="group" aria-label="Trend view"><span>View:</span><button class="tv" data-tv="year" aria-pressed="true">By year</button><button class="tv" data-tv="month" aria-pressed="false">By month</button><button class="tv" data-tv="season" aria-pressed="false">Average by month</button></div><div class="fig"><svg id="trend" aria-label="Chart of reviews over time" role="img"></svg></div>
 <p class="muted" id="trPeak" style="font-size:13px"></p>
 <p class="tk"><i>Takeaway</i> <span style="font-size:12px;color:var(--mute)">(all of LA)</span> · Reviews fell about 40% in 2020 (COVID), recovered past the 2019 level by 2022, and kept growing.</p></section>
 </div>
@@ -162,7 +162,7 @@ const RAMP = ['#e6ebf0','#bccad8','#8aa2ba','#56708c','#1f2d3d'];
 const LBL = ['$10–100','$100–200','$200–300','$300–500','$500–1k','$1k–10k'];
 const SEG = [['High Performer','#111111','#fff','Booked often and reviewed recently. The most likely to run as full-time rentals.'],['Steady','#56708c','#fff','Consistently active, in the middle of the market.'],['At Risk','#737373','#fff','Activity is slowing: fewer or older reviews than before.'],['Dormant','#beb3ac','#111','Rarely or no longer reviewed. Many may not be operating.'],['New/Unproven','#c9d0d7','#111','No reviews yet, so they can’t be scored. Often new or rarely booked.'],['Not scored','#e6e9ec','#111','Has reviews but no price, so no Monetary score. Mostly inactive listings.']];
 const fmt$ = v => '$' + Math.round(v).toLocaleString();
-const S = { st:'All listings', lo:0, hi:100, area:'All', room:'All', fy:2012, ty:2026, months:[], maps:['density'], sel:null, seg:'High Performer', showNew:true, showNs:true, z:{s:1,cx:400,cy:417} };
+const S = { st:'All listings', lo:0, hi:100, area:'All', room:'All', fy:2012, ty:2026, months:[], maps:['density'], sel:null, seg:'High Performer', tv:'year', showNew:true, showNs:true, z:{s:1,cx:400,cy:417} };
 let LASTY = 2026, PREVY = 2025, SNAPM = 'June', D, TRM, LD, XN, A, moved = false, drag = null;
 const toPrice = t => { const v = 10 * Math.pow(1000, t / 100); return v < 100 ? Math.round(v / 5) * 5 : v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 50) * 50; };
 const priceOn = () => S.lo > 0 || S.hi < 100;
@@ -303,6 +303,9 @@ function renderHist() {
   $('histSub').textContent = 'Nightly price per listing · ' + $('summary').textContent.replace('Showing ', '');
 }
 function renderTrend() {
+  document.querySelectorAll('.tv').forEach(b => b.setAttribute('aria-pressed', b.dataset.tv === S.tv));
+  if (S.tv === 'month') return renderTrendMonthly();
+  if (S.tv === 'season') return renderTrendSeason();
   const Y = D.years.filter(y => y >= S.fy && y <= S.ty), T = Y.map(yearSum), tm = Math.max(1, ...T), mt = monthTxt(), s = $('trend'), w = s.clientWidth || 600, h = s.clientHeight || 210;
   const pts = T.map((v, i) => [24 + i * (w - 48) / Math.max(1, T.length - 1), h - 28 - v / tm * (h - 48)]);
   const step = w < 520 ? 3 : Y.length > 8 ? 2 : 1;
@@ -311,6 +314,39 @@ function renderTrend() {
   $('trSub').textContent = 'Reviews per year' + (mt ? ', ' + mt + ' only' : '') + ' (a stand-in for bookings).' + (S.ty === LASTY ? ' ' + LASTY + ' data ends in ' + SNAPM + '.' : '');
   $('trTag').textContent = (S.fy !== 2012 || S.ty !== LASTY || mt) ? 'Timeline filter on: ' + [S.fy + '–' + S.ty].concat(mt ? [mt] : []).join(', ') : 'Years and months: set in Filters › Reviews timeline';
   const pk = T.indexOf(tm); $('trPeak').innerHTML = 'Peak year: <b style="color:var(--ink)">' + Y[pk] + ' (' + tm.toLocaleString() + ' reviews)</b>';
+}
+// Months with data: every month of earlier years; for the snapshot year, months up to the snapshot month
+function trendMonths() {
+  const T = TRM[S.area][S.room], last = MN.indexOf(SNAPM) + 1, out = [];
+  D.years.filter(y => y >= S.fy && y <= S.ty).forEach(y => { const yi = D.years.indexOf(y), mx = y === LASTY ? last : 12; for (let m = 1; m <= mx; m++) out.push({ y, m, v: T[yi * 12 + m - 1] }); });
+  return out;
+}
+function renderTrendMonthly() {
+  const M = trendMonths(), s = $('trend'), w = s.clientWidth || 600, h = s.clientHeight || 210, tm = Math.max(1, ...M.map(d => d.v));
+  const X = i => 24 + i * (w - 48) / Math.max(1, M.length - 1), Yp = v => h - 28 - v / tm * (h - 48), bw = (w - 48) / Math.max(1, M.length - 1);
+  const bands = M.map((d, i) => d.m === 6 ? '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="8" width="' + (bw * 3).toFixed(1) + '" height="' + (h - 36) + '" style="fill:var(--soft)"/>' : '').join('');
+  const yrs = M.map((d, i) => [d, i]).filter(t => t[0].m === 1), stepY = w < 520 ? 3 : yrs.length > 8 ? 2 : 1;
+  s.innerHTML = bands + '<line x1="0" x2="' + w + '" y1="' + (h - 28) + '" y2="' + (h - 28) + '" style="stroke:var(--line)"/><polyline points="' + M.map((d, i) => X(i).toFixed(1) + ',' + Yp(d.v).toFixed(1)).join(' ') + '" fill="none" stroke="#56708c" stroke-width="2" stroke-linejoin="round"/>' +
+    M.map((d, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Yp(d.v).toFixed(1) + '" r="6" fill="transparent"><title>' + MN[d.m - 1] + ' ' + d.y + ': ' + d.v.toLocaleString() + ' reviews</title></circle>').join('') +
+    yrs.map((t, k) => k % stepY ? '' : '<text x="' + X(t[1]).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="12" style="fill:var(--mute)">' + t[0].y + '</text>').join('');
+  const full = D.years.filter(y => y >= S.fy && y <= S.ty && y < LASTY), T = TRM[S.area][S.room];
+  const withPeak = full.filter(y => { const yi = D.years.indexOf(y), row = T.slice(yi * 12, yi * 12 + 12); if (!row.some(v => v > 0)) return false; const pm = row.indexOf(Math.max(...row)) + 1; return pm >= 6 && pm <= 8; }).length;
+  const counted = full.filter(y => { const yi = D.years.indexOf(y); return T.slice(yi * 12, yi * 12 + 12).some(v => v > 0); }).length;
+  const pk = M.reduce((a, d) => d.v > a.v ? d : a, M[0] || { y: '', m: 1, v: 0 });
+  $('trSub').textContent = 'Reviews per month, ' + S.fy + '–' + S.ty + '. Shaded bands are summers (Jun–Aug). Month filter applies to the yearly view only.' + (S.ty === LASTY ? ' ' + SNAPM + ' ' + LASTY + ' is partial.' : '');
+  $('trTag').textContent = 'Hover a point for its month';
+  $('trPeak').innerHTML = 'Busiest month: <b style="color:var(--ink)">' + MN[pk.m - 1] + ' ' + pk.y + ' (' + pk.v.toLocaleString() + ' reviews)</b>' + (counted ? ' · Summer was the peak in <b style="color:var(--ink)">' + withPeak + ' of ' + counted + '</b> full years' : '');
+}
+function renderTrendSeason() {
+  const M = trendMonths().filter(d => d.y < LASTY), s = $('trend'), w = s.clientWidth || 600, h = s.clientHeight || 210;
+  const avg = MN.map((_, k) => { const a = M.filter(d => d.m === k + 1); return a.length ? a.reduce((t, d) => t + d.v, 0) / a.length : 0; });
+  const am = Math.max(1, ...avg), bw = (w - 48) / 12, bx = k => 24 + k * bw;
+  s.innerHTML = '<line x1="0" x2="' + w + '" y1="' + (h - 28) + '" y2="' + (h - 28) + '" style="stroke:var(--line)"/>' +
+    avg.map((v, k) => { const bh = v / am * (h - 52), sm = k >= 5 && k <= 7; return '<rect x="' + (bx(k) + bw * .15).toFixed(1) + '" y="' + (h - 28 - bh).toFixed(1) + '" width="' + (bw * .7).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + (sm ? '#56708c' : '#c9d0d7') + '"><title>' + MN[k] + ': ' + Math.round(v).toLocaleString() + ' reviews on average</title></rect><text x="' + (bx(k) + bw / 2).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="12" style="fill:var(--mute)">' + MN[k] + '</text>'; }).join('');
+  const pk = avg.indexOf(Math.max(...avg));
+  $('trSub').textContent = 'Average reviews in each calendar month, ' + S.fy + '–' + Math.min(S.ty, LASTY - 1) + ' (full years only, so every month is averaged over the same years). Summer months in blue.';
+  $('trTag').textContent = 'Hover a bar for its average';
+  $('trPeak').innerHTML = 'Busiest month on average: <b style="color:var(--ink)">' + MN[pk] + ' (' + Math.round(avg[pk]).toLocaleString() + ' reviews)</b>';
 }
 function squarify(items, x, y, w, h) {
   const out = [], total = items.reduce((a, i) => a + i.v, 0);
@@ -353,6 +389,7 @@ function renderTree() {
   $('segp').innerHTML = '<div style="display:flex;align-items:center;gap:10px"><i style="width:12px;height:22px;border-radius:999px;background:' + ss[1] + ';display:inline-block"></i><h2 style="font-size:22px">' + (ss[0] === 'Not scored' ? 'Not scored (no price)' : ss[0]) + '</h2></div><p class="muted">' + ss[3] + '</p><div class="stats">' + st.map(x => '<div class="stat"><p>' + x[0] + '</p><b>' + x[1] + '</b></div>').join('') + '</div><p class="muted" style="font-size:13px">Most listings in: <b style="color:var(--ink)">' + (g[6].length ? g[6].map(esc).join(', ') : 'n/a') + '</b></p>';
 }
 $('tree').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) { S.seg = t.dataset.s; renderTree(); } });
+document.querySelectorAll('.tv').forEach(b => b.addEventListener('click', () => { S.tv = b.dataset.tv; renderTrend(); }));
 $('tgNew').addEventListener('change', e => { S.showNew = e.target.checked; renderTree(); });
 $('tgNs').addEventListener('change', e => { S.showNs = e.target.checked; renderTree(); });
 let treeRZ; window.addEventListener('resize', () => { clearTimeout(treeRZ); treeRZ = setTimeout(() => { if (typeof D !== 'undefined' && D) renderTree(); }, 150); });
