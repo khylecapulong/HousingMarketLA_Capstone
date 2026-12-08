@@ -433,6 +433,10 @@ const trendRO = new ResizeObserver(() => D && renderTrend());
 
 $('summary').textContent = 'Loading data…';
 (window.__DATA__ ? Promise.resolve(window.__DATA__) : fetch('data.json').then(r => r.json())).then(j => { D = j.D; TRM = j.TRM; LD = j.L; XN = j.extraNames;
+  /* Neighbourhoods with no outline on the map still count in Top 5 lists (same as the SQL queries). Census values from census_neighbourhood. */
+  const XC = { 'Avalon': ['Other Cities', 101288, 1936], 'Unincorporated Catalina Island': ['Unincorporated Areas', 118882, 163] };
+  if (XN && XN.length) { const base = D.NBP.length; XN.forEach(nm => { const c = XC[nm] || [null, null, null]; D.NBP.push([nm, c[0], '', c[1], c[2]]); });
+    for (let i = 0; i < LD.nb.length; i++) if (LD.nb[i] < 0 && LD.nbx[i] >= 0) LD.nb[i] = base + LD.nbx[i]; XN = []; }
   LASTY = D.years[D.years.length - 1]; PREVY = LASTY - 1; S.ty = LASTY;
   if (D.snapshot) { const sd = new Date(D.snapshot + 'T12:00:00'); SNAPM = sd.toLocaleString('en-US', { month: 'long' });
     const lbl = sd.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }); $('srcLine').textContent = 'Inside Airbnb snapshot, ' + lbl + ' · U.S. Census ACS 2024'; $('snapTxt').textContent = lbl; } aggregate(); buildMaps(); renderAll(true); document.querySelectorAll('.rv').forEach(el => revealer.observe(el)); trendRO.observe($('trend')); })
