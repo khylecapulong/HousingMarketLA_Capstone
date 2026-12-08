@@ -159,7 +159,7 @@ const AREAS = ['All','City of Los Angeles','Other Cities','Unincorporated Areas'
 const STATUS = ['All listings', 'Likely active', 'Likely inactive'];
 const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const RAMP = ['#e6ebf0','#bccad8','#8aa2ba','#56708c','#1f2d3d'];
-const LBL = ['$10–100','$100–200','$200–300','$300–500','$500–1k','$1k–10k'];
+const LBL = ['Under $100','$100–200','$200–300','$300–500','$500–1k','$1k–10k'];
 const SEG = [['High Performer','#111111','#fff','Booked often and reviewed recently. The most likely to run as full-time rentals.'],['Steady','#56708c','#fff','Consistently active, in the middle of the market.'],['At Risk','#737373','#fff','Activity is slowing: fewer or older reviews than before.'],['Dormant','#beb3ac','#111','Rarely or no longer reviewed. Many may not be operating.'],['New/Unproven','#c9d0d7','#111','No reviews yet, so they can’t be scored. Often new or rarely booked.'],['Not scored','#e6e9ec','#111','Has reviews but no price, so no Monetary score. Mostly inactive listings.']];
 const fmt$ = v => '$' + Math.round(v).toLocaleString();
 const S = { st:'All listings', lo:0, hi:100, area:'All', room:'All', fy:2012, ty:2026, months:[], maps:['density'], sel:null, seg:'High Performer', tv:'year', showNew:true, showNs:true, z:{s:1,cx:400,cy:417} };
@@ -170,10 +170,11 @@ const EDGES = [10, 100, 200, 300, 500, 1000, 10001];
 const W = 800, HH = 834;
 const M = {
   density:['Listings per 1,000 homes',(v,p)=>p[4]>=1000?v[0]/p[4]*1000:null,x=>x.toFixed(1),x=>Math.round(x).toLocaleString()],
-  ratio:['Price-to-income',(v,p)=>v[0]>=10&&v[1]&&p[3]?v[1]/(p[3]/365):null,x=>x.toFixed(2),x=>x.toFixed(2)],
+  ratio:['Price-to-income',(v,p)=>v[14]>=10&&v[1]&&p[3]?v[1]/(p[3]/365):null,x=>x.toFixed(2),x=>x.toFixed(2)],
   multi:['Multi-listing hosts',v=>v[0]>=10?v[13]:null,x=>x+'% of listings',x=>Math.round(x)+'%'],
-  price:['Median price',v=>v[0]>=10?v[1]:null,fmt$,fmt$],
-  rev:['Median est. revenue',v=>v[0]>=10?v[3]:null,x=>'$'+Math.round(x/1000)+'k / yr',x=>'$'+Math.round(x/1000)+'k'],
+  price:['Median price',v=>v[14]>=10?v[1]:null,fmt$,fmt$],
+  rev:['Median est. revenue',v=>v[14]>=10?v[3]:null,x=>'$'+Math.round(x/1000)+'k / yr',x=>'$'+Math.round(x/1000)+'k'],
+  revt:['Total est. revenue',v=>v[14]>0?v[15]:null,x=>'$'+(x/1e6).toFixed(1)+'M / yr',x=>'$'+(x/1e6).toFixed(1)+'M'],
   hp:['High Performer share',v=>v[0]>=10?v[2]:null,x=>x+'%',x=>Math.round(x)+'%']
 };
 const inArea = i => S.area === 'All' || D.NBP[i][1] === S.area;
@@ -196,7 +197,7 @@ function aggregate() {
     if (L.nb[i] >= 0) { const o = nb[L.nb[i]]; o.c++; if (pr > 0) o.pr.push(pr); if (L.sg[i] === 0) o.hp++; if (pr > 0) o.rv.push(L.rv[i]); o.mh += L.mh[i]; }
   }
   const NBV = nb.map(o => { const b = o.pr.slice().sort((x, y) => x - y), bins = [0, 0, 0, 0, 0, 0]; b.forEach(x => bins[binOf(x)]++);
-    return [o.c, med(b), o.c ? Math.round(o.hp / o.c * 100) : 0, med(o.rv), b.length ? Math.round(b.reduce((a, x) => a + x, 0) / b.length) : null, b.length ? qt(b, .25) : null, b.length ? qt(b, .75) : null, ...bins, o.c ? Math.round(o.mh / o.c * 100) : 0]; });
+    return [o.c, med(b), o.c ? Math.round(o.hp / o.c * 100) : 0, med(o.rv), b.length ? Math.round(b.reduce((a, x) => a + x, 0) / b.length) : null, b.length ? qt(b, .25) : null, b.length ? qt(b, .75) : null, ...bins, o.c ? Math.round(o.mh / o.c * 100) : 0, b.length, o.rv.reduce((a, x) => a + x, 0)]; });
   const SG = {}; SEG.forEach((s, k) => { const g = seg[k]; SG[s[0]] = [g.c, g.dy.length ? Math.round(med(g.dy)) : null, g.rpm.length ? g.rpm.reduce((a, x) => a + x, 0) / g.rpm.length : null, g.pr.length ? Math.round(med(g.pr)) : null, g.c ? Math.round(g.ent / g.c * 100) : 0, g.c ? Math.round(g.mh / g.c * 100) : 0, Object.entries(g.nbs).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0])]; });
   A = { NBV, SG, hist, active };
 }
@@ -255,7 +256,7 @@ function paintMaps() {
     const b = nn.length ? [nn[0], ...q, nn[nn.length - 1]] : [0, 0, 0, 0, 0, 0];
     card.querySelector('.legend').innerHTML = RAMP.map((c, i) => '<span><i style="background:' + c + '"></i>' + cur[3](b[i]) + '–' + cur[3](b[i + 1]) + '</span>').join('') + '<span><i style="background:#d9dde2"></i>Not enough data</span>';
     const top = vals.map((x, i) => [x, i]).filter(t => t[0] != null).sort((a, b) => b[0] - a[0]).slice(0, 5);
-    card.querySelector('.top5').innerHTML = '<h3>Top 5 · ' + cur[0] + (S.area !== 'All' ? ' · ' + S.area : '') + '</h3>' + (top.length ? '<ol>' + top.map((t, r) => '<li><button data-top="' + t[1] + '" aria-pressed="' + (D.NBP[t[1]][0] === S.sel) + '"><span><span class="r">' + (r + 1) + '</span>' + esc(D.NBP[t[1]][0]) + '</span><span class="v">' + cur[2](t[0]) + '</span></button></li>').join('') + '</ol>' : '<p class="none">Not enough data with these filters.</p>');
+    card.querySelector('.top5').innerHTML = '<h3>Top 5 · ' + cur[0] + (S.area !== 'All' ? ' · ' + S.area : '') + '</h3>' + (top.length ? '<ol>' + top.map((t, r) => '<li><button data-top="' + t[1] + '" aria-pressed="' + (D.NBP[t[1]][0] === S.sel) + '"><span><span class="r">' + (r + 1) + '</span>' + esc(D.NBP[t[1]][0]) + (D.NBP[t[1]][2] ? '' : ' <small style="color:var(--mute)">(not drawn on map)</small>') + '</span><span class="v">' + cur[2](t[0]) + '</span></button></li>').join('') + '</ol>' : '<p class="none">Not enough data with these filters.</p>');
     card.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === S.maps[idx]));
     const si = D.NBP.findIndex(p => p[0] === S.sel); card.querySelector('.selp').setAttribute('d', si >= 0 ? D.NBP[si][2] : '');
   });

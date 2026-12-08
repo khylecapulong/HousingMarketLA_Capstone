@@ -22,6 +22,10 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(HERE, "la_airbnb.db")
+if not os.path.exists(DB_PATH):                      # also look one folder up
+    DB_PATH = os.path.join(os.path.dirname(HERE), "la_airbnb.db")
+if not os.path.exists(DB_PATH):
+    raise SystemExit("Can't find la_airbnb.db. Put it in the same folder as build_data.py.")
 SHAPES_PATH = os.path.join(HERE, "map_shapes.json")
 OUT_PATH = os.path.join(HERE, "data.json")
 
@@ -57,9 +61,9 @@ if pd.isna(snap):
     snap = pd.to_datetime(pd.read_sql("SELECT MAX(date) AS d FROM reviews", conn)["d"][0])
 print(f"Listings: {len(L):,}   Snapshot: {snap.date()}")
 
-# Valid prices only ($10-$10,000); others count as missing
+# Valid prices only (above $0 and up to $10,000), same rule as the SQL queries
 price = clean_price(L["price"])
-L["p"] = price.where(price.between(10, 10000))
+L["p"] = price.where((price > 0) & (price <= 10000))
 
 # Booked-or-blocked days in the calendar, for estimated revenue
 fdays = pd.read_sql("""
@@ -88,8 +92,13 @@ census = pd.read_sql("SELECT neighbourhood, median_income, housing_units FROM ce
 num = lambda v: None if pd.isna(v) else int(v)
 NBP = [[name, grp, d, num(census["median_income"].get(name)), num(census["housing_units"].get(name))]
        for name, grp, d in shapes["shapes"]]
+# Neighbourhoods with no outline on the map (Avalon, Catalina Island) still get a row,
+# so they count in the Top 5 lists and the side panel, the same as in the SQL queries.
+drawn = {row[0] for row in NBP}
+for name in sorted(set(L["neighbourhood"]) - drawn):
+    NBP.append([name, groups.get(name), "", num(census["median_income"].get(name)), num(census["housing_units"].get(name))])
 nb_index = {row[0]: i for i, row in enumerate(NBP)}
-extra = sorted(set(L["neighbourhood"]) - set(nb_index))      # e.g. Catalina Island, not drawn on the map
+extra = []
 
 intcol = lambda s, scale=1: [int(round(x * scale)) if pd.notna(x) else -1 for x in s]
 LIST = {
@@ -97,7 +106,7 @@ LIST = {
     "nbx": [extra.index(n) if n in extra else -1 for n in L["neighbourhood"]],
     "ar": [AREAS.index(g) for g in L["group"]],
     "rm": [ROOMS.index(r) for r in L["room_type"]],
-    "pr": intcol(L["p"]),
+    "pr": [round(float(x), 2) if pd.notna(x) else -1 for x in L["p"]],
     "sg": L["seg"].tolist(),
     "rv": [int(round(x)) for x in L["rev"]],
     "dy": intcol(L["days"]),
